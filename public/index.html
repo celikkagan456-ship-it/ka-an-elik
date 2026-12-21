@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KAĞAN ÇELİK İNAT PANELİ</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  min-height: 100vh;
+  background: #050505;
+  color: white;
+  overflow-x: hidden;
+}
+
+.particles {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.particle {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  background: #ff1744;
+  border-radius: 50%;
+  box-shadow: 0 0 12px #ff1744;
+  animation: float 8s infinite linear;
+}
+
+@keyframes float {
+  from {
+    transform: translateY(100vh);
+    opacity: 0;
+  }
+  20% { opacity: 1; }
+  to {
+    transform: translateY(-10vh);
+    opacity: 0;
+  }
+}
+
+#intro {
+  position: fixed;
+  inset: 0;
+  background: #050505;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 10;
+  transition: opacity .5s;
+}
+
+#intro h1 {
+  color: #ff1744;
+  text-align: center;
+  font-size: 25px;
+  text-shadow: 0 0 20px #ff1744;
+  padding: 20px;
+}
+
+.loader {
+  width: 45px;
+  height: 45px;
+  border: 4px solid #333;
+  border-top-color: #ff1744;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-top: 25px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.container {
+  position: relative;
+  z-index: 1;
+  width: 92%;
+  max-width: 650px;
+  margin: 0 auto;
+  padding: 35px 0;
+}
+
+.panel {
+  display: none;
+}
+
+h1 {
+  color: #ff1744;
+  text-align: center;
+  margin-bottom: 25px;
+  text-shadow: 0 0 15px #ff1744;
+}
+
+.card {
+  background: rgba(20, 5, 10, .95);
+  border: 1px solid #8b0025;
+  border-radius: 13px;
+  padding: 20px;
+  margin-bottom: 18px;
+  box-shadow: 0 0 15px rgba(255, 0, 60, .12);
+}
+
+input, textarea, select {
+  width: 100%;
+  padding: 13px;
+  margin: 9px 0;
+  border: 1px solid #7d1530;
+  border-radius: 7px;
+  background: #0b0b0b;
+  color: white;
+  outline: none;
+}
+
+input:focus, textarea:focus, select:focus {
+  border-color: #ff1744;
+  box-shadow: 0 0 8px #ff1744;
+}
+
+textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+button {
+  padding: 12px 17px;
+  border: 0;
+  border-radius: 7px;
+  background: #a0002b;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  margin: 5px 3px;
+}
+
+button:hover {
+  background: #e00040;
+  box-shadow: 0 0 12px #ff1744;
+}
+
+button.delete {
+  background: #333;
+}
+
+.status {
+  color: #ff809a;
+  font-size: 13px;
+  margin-top: 10px;
+  overflow-wrap: anywhere;
+}
+
+.small {
+  color: #aaa;
+  font-size: 12px;
+  margin-top: 7px;
+  line-height: 1.5;
+}
+
+.bot-title {
+  color: #ff6688;
+  margin-bottom: 8px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="particles" id="particles"></div>
+
+<div id="intro">
+  <h1>KAĞAN ÇELİK<br>İNAT PANELİ</h1>
+  <div class="loader"></div>
+  <p class="small">Sistem başlatılıyor...</p>
+</div>
+
+<div class="container">
+
+  <section id="login" class="panel">
+    <div class="card">
+      <h1>GİRİŞ</h1>
+
+      <input
+        id="password"
+        type="password"
+        placeholder="Panel şifresi"
+      >
+
+      <button onclick="login()">GİRİŞ YAP</button>
+
+      <p id="loginStatus" class="status"></p>
+    </div>
+  </section>
+
+  <section id="main" class="panel">
+
+    <h1>KAĞAN ÇELİK İNAT PANELİ</h1>
+
+    <div class="card">
+      <h3 class="bot-title">TELEGRAM BOT SİSTEMİ</h3>
+
+      <p class="small">
+        Bot bilgilerini ekle. Mesaj havuzundan bir mesaj
+        seçerek tek seferlik gönderim yapabilirsin.
+      </p>
+
+      <button onclick="addBot()">+ BOT EKLE</button>
+    </div>
+
+    <div id="bots"></div>
+
+  </section>
+
+</div>
+
+<script>
+const particles = document.getElementById("particles");
+
+for (let i = 0; i < 35; i++) {
+  const p = document.createElement("div");
+
+  p.className = "particle";
+  p.style.left = Math.random() * 100 + "%";
+  p.style.animationDelay = Math.random() * 8 + "s";
+  p.style.animationDuration =
+    (5 + Math.random() * 8) + "s";
+
+  particles.appendChild(p);
+}
+
+// 3 saniyelik açılış ekranı
+setTimeout(() => {
+  const intro = document.getElementById("intro");
+
+  intro.style.opacity = "0";
+
+  setTimeout(() => {
+    intro.style.display = "none";
+    document.getElementById("login").style.display = "block";
+  }, 500);
+
+}, 3000);
+
+// Panel girişi
+async function login() {
+  const password =
+    document.getElementById("password").value;
+
+  const status =
+    document.getElementById("loginStatus");
+
+  status.textContent = "Kontrol ediliyor...";
+
+  try {
+    const response = await fetch("/api/check", {
+      headers: {
+        "x-panel-password": password
+      }
+    });
+
+    if (!response.ok) {
+      status.textContent = "Şifre hatalı!";
+      return;
+    }
+
+    document.getElementById("login").style.display = "none";
+    document.getElementById("main").style.display = "block";
+
+  } catch (error) {
+    status.textContent = "Sunucuya bağlanılamadı.";
+  }
+}
+
+// Enter ile giriş
+document.getElementById("password").addEventListener(
+  "keydown",
+  function(event) {
+    if (event.key === "Enter") {
+      login();
+    }
+  }
+);
+
+// Yeni bot ekleme
+function addBot() {
+  const id = "bot-" + Date.now();
+
+  const card = document.createElement("div");
+
+  card.className = "card";
+  card.id = id;
+
+  card.innerHTML = `
+    <h3 class="bot-title">TELEGRAM BOT</h3>
+
+    <input
+      type="text"
+      class="token"
+      placeholder="Telegram Bot Token"
+    >
+
+    <input
+      type="text"
+      class="chatId"
+      placeholder="Chat ID"
+    >
+
+    <textarea
+      class="messages"
+      placeholder="Mesaj havuzu (her satıra bir mesaj)"
+    ></textarea>
+
+    <select class="messageSelect">
+      <option value="">Önce mesajları gir</option>
+    </select>
+
+    <button class="refresh">MESAJLARI YÜKLE</button>
+
+    <button class="send">MESAJ GÖNDER</button>
+
+    <button class="delete">BOTU SİL</button>
+
+    <p class="status"></p>
+  `;
+
+  const messages = card.querySelector(".messages");
+  const select = card.querySelector(".messageSelect");
+  const status = card.querySelector(".status");
+
+  // Mesajları listele
+  card.querySelector(".refresh").onclick = () => {
+
+    const list = messages.value
+      .split(/\r?\n/)
+      .map(x => x.trim())
+      .filter(Boolean);
+
+    select.replaceChildren();
+
+    if (!list.length) {
+      const option = document.createElement("option");
+
+      option.textContent = "Mesaj bulunamadı";
+      select.appendChild(option);
+
+      status.textContent = "Önce mesaj eklemelisin.";
+      return;
+    }
+
+    list.forEach((message, index) => {
+      const option = document.createElement("option");
+
+      option.value = message;
+      option.textContent = `${index + 1}. ${message}`;
+
+      select.appendChild(option);
+    });
+
+    status.textContent =
+      list.length + " mesaj yüklendi.";
+  };
+
+  // Tek seferlik mesaj gönderimi
+  card.querySelector(".send").onclick = async () => {
+
+    const token =
+      card.querySelector(".token").value.trim();
+
+    const chatId =
+      card.querySelector(".chatId").value.trim();
+
+    const text = select.value;
+
+    if (!token || !chatId || !text) {
+      status.textContent =
+        "Token, Chat ID ve mesaj seçmelisin.";
+      return;
+    }
+
+    if (!confirm("Seçilen mesaj bir kez gönderilsin mi?")) {
+      return;
+    }
+
+    status.textContent = "Gönderiliyor...";
+
+    try {
+      const response = await fetch("/api/bot/send", {
+        method: "POST",
+
+        headers: {
+          "Content-Type": "application/json",
+          "x-panel-password":
+            document.getElementById("password").value
+        },
+
+        body: JSON.stringify({
+          token: token,
+          chatId: chatId,
+          text: text
+        })
+      });
+
+      const result = await response.json();
+
+      if (response.ok) {
+        status.textContent =
+          "Mesaj başarıyla gönderildi.";
+      } else {
+        status.textContent =
+          "Hata: " + (result.error || "Gönderilemedi.");
+      }
+
+    } catch (error) {
+      status.textContent =
+        "Sunucu bağlantı hatası.";
+    }
+  };
+
+  // Bot silme
+  card.querySelector(".delete").onclick = () => {
+    if (confirm("Bu bot panelden silinsin mi?")) {
+      card.remove();
+    }
+  };
+
+  document.getElementById("bots").appendChild(card);
+}
+</script>
+
+</body>
+</html>
